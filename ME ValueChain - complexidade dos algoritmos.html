@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ME ValueChain · complexidade dos algoritmos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#f3f4f0;--card:#fff;--tx:#14181a;--mut:#596260;--bd:#d3d8d2;--dot:#dadcd5;--code:#eef0ea;--hl:#fff1b3;--c0:#1d5fd1;--c1:#9a6200;--c2:#0f7d47;--ui:"Instrument Sans",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d0c;--card:#111413;--tx:#e8ece9;--mut:#97a29c;--bd:#252c28;--dot:#171c19;--code:#0a0c0b;--hl:#2b2910;--c0:#4c8dff;--c1:#e9b53a;--c2:#2fd17b}}
+:root[data-theme="dark"]{--bg:#0b0d0c;--card:#111413;--tx:#e8ece9;--mut:#97a29c;--bd:#252c28;--dot:#171c19;--code:#0a0c0b;--hl:#2b2910;--c0:#4c8dff;--c1:#e9b53a;--c2:#2fd17b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg) radial-gradient(var(--dot) 1px,transparent 1px) 0 0/24px 24px;color:var(--tx);font:15px/1.55 var(--ui);padding:40px 20px 64px}
+main{max-width:1080px;margin:0 auto}.top{display:grid;gap:16px 48px;margin-bottom:40px}@media(min-width:860px){.top{grid-template-columns:1.3fr 1fr;align-items:end}}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.04;letter-spacing:-.025em;margin:0;font-weight:600;text-wrap:balance}.sub{color:var(--mut);margin:0;text-wrap:pretty}
+h2{font:500 13px var(--mono);color:var(--mut);margin:0 0 16px}.sec{margin-bottom:48px}
+.leg{display:flex;gap:20px;font:12px var(--mono);color:var(--mut);margin:-4px 0 16px}.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c2)}.leg i.a{background:var(--c1)}
+.dum{border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:8px 0}.axis,.row{display:grid;grid-template-columns:minmax(120px,250px) 1fr;gap:16px;padding:0 16px}
+.axis{padding-bottom:6px;font:11px var(--mono);color:var(--mut)}.axis div{display:flex;justify-content:space-between}.axis span:first-child{text-align:left}
+.gh{font:12px var(--mono);color:var(--c0);padding:14px 16px 4px}
+.row{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--bd);color:inherit;font:inherit;cursor:pointer;align-items:center;min-height:52px;padding-top:6px;padding-bottom:6px;transition:background .2s}
+.row:hover,.row:focus-visible{background:var(--code)}.row:focus-visible{outline:2px solid var(--c0);outline-offset:-2px}.row .nm{font-size:13.5px;text-wrap:balance}.row .nm small{display:block;font:11px var(--mono);color:var(--mut)}
+.tr{position:relative;height:28px;background:linear-gradient(var(--bd),var(--bd)) 0 0/1px 100% no-repeat,linear-gradient(var(--bd),var(--bd)) 25% 0/1px 100% no-repeat,linear-gradient(var(--bd),var(--bd)) 50% 0/1px 100% no-repeat,linear-gradient(var(--bd),var(--bd)) 75% 0/1px 100% no-repeat,linear-gradient(var(--bd),var(--bd)) 100% 0/1px 100% no-repeat}
+.bar{position:absolute;top:50%;height:2px;background:var(--mut);transform-origin:left;animation:grow .8s .2s both}.d{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%);background:var(--c2)}.d.a{background:var(--c1)}
+@keyframes grow{from{transform:scaleX(0)}}@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.ly{border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:20px;margin-bottom:12px}.lh{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}
+.num{width:44px;height:44px;border:1px solid var(--bd);border-radius:6px;display:grid;place-items:center;font:500 16px var(--mono);color:var(--c0)}.lh b{font-weight:600;display:block}.lh span{color:var(--mut);font-size:13px;text-wrap:pretty}.pth{font:12px var(--mono);border:1px solid var(--bd);border-radius:4px;padding:3px 8px;color:var(--mut)}
+@media(max-width:620px){.lh{grid-template-columns:auto 1fr}.pth{grid-column:2}.axis,.row{grid-template-columns:1fr;gap:6px}.axis>span:first-child{display:none}}
+.ents{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:16px}
+.card{text-align:left;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:6px;transition:border-color .2s,transform .2s;animation:up .5s both}
+button.card{cursor:pointer}button.card:hover,button.card:focus-visible{border-color:var(--c0);transform:translateY(-2px)}button.card:focus-visible{outline:2px solid var(--c0);outline-offset:2px}.card.mine{border-color:var(--c0)}
+.k{font:500 12px var(--mono);color:var(--mut)}.t{font-weight:500}.m{color:var(--mut);font-size:13px;text-wrap:pretty}.cp{font:500 20px var(--mono);color:var(--c2);margin-top:auto;padding-top:8px}.cp s{font-size:13px;color:var(--c1);margin-left:8px;font-weight:400}.go{font:12px var(--mono);color:var(--c0)}
+dialog{width:min(1100px,96vw);max-height:94vh;padding:0;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);margin:auto;overflow:auto}dialog[open]{animation:pop .25s}dialog::backdrop{background:rgba(0,0,0,.65)}@keyframes pop{from{opacity:0;transform:scale(.97)}}
+.hd{display:flex;gap:16px;align-items:baseline;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--bd)}.hd b{font-weight:600;font-size:17px;text-wrap:balance}.hd span{font:12px var(--mono);color:var(--mut)}
+.x{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;padding:6px 12px;font:13px var(--mono);cursor:pointer}
+.body{display:grid;gap:16px;padding:20px;grid-template-columns:1fr}@media(min-width:860px){.body{grid-template-columns:1.1fr 1fr}}
+.file,.gr,.cxp{background:var(--card);border:1px solid var(--bd);border-radius:6px}.file{overflow:hidden}.file>div:first-child{font:12px var(--mono);color:var(--mut);padding:8px 14px;border-bottom:1px solid var(--bd)}
+.code{overflow-x:auto;padding:8px 0}.code ol{margin:0;padding:0;list-style:none;counter-reset:l;min-width:max-content}.code li{counter-increment:l;display:flex;font:13px/1.8 var(--mono);white-space:pre;padding-right:14px;transition:background .25s}.code li:before{content:counter(l);width:34px;text-align:right;padding-right:12px;color:var(--mut);opacity:.6}.code li.on{background:var(--hl);box-shadow:inset 3px 0 var(--c1)}
+.cells{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px}.cell{font:12px var(--mono);border:1px solid var(--bd);border-radius:4px;padding:3px 8px;transition:border-color .25s,color .25s,opacity .25s}.cell.hi{border-color:var(--c0);color:var(--c0)}.cell.dim{opacity:.35;text-decoration:line-through}
+.out{margin-top:12px;border:1px solid var(--c2);border-radius:6px;padding:10px 14px;font:13px/1.7 var(--mono);display:flex;gap:16px;flex-wrap:wrap}.out>b{color:var(--mut);font-weight:400}.out i{font-style:normal;color:var(--c2)}.out span{color:var(--mut)}
+.gr{padding:10px}.gr h3{margin:2px 6px 0;font:12px var(--mono);color:var(--mut);font-weight:400}svg{width:100%;height:auto;display:block}
+.nd rect{fill:var(--card);stroke:var(--bd);stroke-width:1.2;transition:fill .3s,stroke .3s}.nd text{fill:var(--mut);font:10.5px var(--mono);text-anchor:middle}.nd.v rect{stroke:var(--mut)}.nd.v text,.nd.cur text{fill:var(--tx)}.nd.cur rect{stroke-width:2}.n0.cur rect,.n3.cur rect{stroke:var(--c0)}.n1.cur rect{stroke:var(--c1)}.n2.cur rect{stroke:var(--c2)}
+.ln{stroke:var(--bd);stroke-width:1.2;fill:none}.ln.v{stroke:var(--mut)}.ln.cur{stroke:var(--c0);stroke-dasharray:5 4;animation:flow 1s linear infinite}@keyframes flow{to{stroke-dashoffset:-18}}
+.core rect{stroke:var(--c2);stroke-width:1.4;fill:var(--card)}.core text{fill:var(--tx);font:500 11.5px var(--mono);text-anchor:middle}.core .s{fill:var(--mut);font:10px var(--mono)}
+.cap{margin:0 20px 16px;border:1px solid var(--bd);border-radius:6px;padding:12px 16px;background:var(--card)}.cap small{font:12px var(--mono);color:var(--c0);display:block}.cap p{margin:4px 0 0;font-size:16px;text-wrap:pretty}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 20px 20px}.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;padding:8px 14px;font:13px var(--mono);cursor:pointer;min-width:44px}.btn.p{border-color:var(--c0);color:var(--c0)}.btn:disabled{opacity:.35;cursor:default}.btn:focus-visible,.x:focus-visible,input:focus-visible{outline:2px solid var(--c0);outline-offset:2px}
+input[type=range]{flex:1;min-width:120px;accent-color:var(--c0)}
+.cxp{margin:0 20px 16px;padding:20px;display:grid;gap:24px}@media(min-width:860px){.cxp{grid-template-columns:.8fr 1.4fr .9fr;align-items:center}}
+.big small{font:12px var(--mono);color:var(--mut);display:block}.big b{font:500 clamp(26px,4vw,38px) var(--mono);display:block;line-height:1.15}.big .g b{color:var(--c2)}.big .a{margin-top:16px}.big .a b{color:var(--c1)}
+.gl{stroke:var(--bd);stroke-width:1}.ax{fill:var(--mut);font:9px var(--mono)}.cv{fill:none;stroke-width:2.2}.cv.ch{stroke:var(--c2)}.cv.al{stroke:var(--c1)}.an .cv{stroke-dasharray:700;stroke-dashoffset:700;animation:dr 1.1s forwards}@keyframes dr{to{stroke-dashoffset:0}}.mk{stroke:var(--c0);stroke-width:1.2;stroke-dasharray:3 3}
+.nn{display:flex;gap:12px;align-items:center;font:12px var(--mono);color:var(--mut);margin-top:8px}.nums{font:13px/1.6 var(--mono)}.nums b{display:block;font:500 22px var(--mono)}.nums .c{color:var(--c2)}.nums .a{color:var(--c1);margin-top:8px}.nums p{margin:12px 0 0;color:var(--mut);font:13px/1.5 var(--ui);text-wrap:pretty}
+.note{color:var(--mut);font-size:12px;max-width:70ch}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>Quanto custa cada algoritmo do ME ValueChain</h1><p class="sub">Para cada tela, a escolha que fizemos e a alternativa que descartamos, com o crescimento do custo à medida que a base cresce. Clique em qualquer linha ou algoritmo para ver o código passo a passo.</p></div>
+<section class="sec"><h2>escolhido × alternativa, por classe de complexidade</h2><div class="leg"><span><i></i>escolhido</span><span><i class="a"></i>alternativa descartada</span></div><div class="dum" id="dm"></div></section>
+<section class="sec"><h2>onde cada um trabalha, camada por camada</h2><div id="ly"></div></section>
+<p class="note">Os dados dos exemplos são ilustrativos (o pedido P000245 vem da base sintética). O código é uma versão simplificada dos arquivos em src/. Os tempos vêm das minhas medições ou do README do grupo. Os gráficos usam a contagem teórica de operações, não tempo.</p>
+</main>
+<dialog id="dlg" aria-labelledby="dn">
+<div class="hd"><b id="dn"></b><span id="dc"></span><button class="x" id="cl">fechar (Esc)</button></div>
+<div class="body"><div><div class="file"><div id="fn"></div><div class="code"><ol id="code"></ol></div><div class="cells" id="cells"></div></div><div class="out" id="out"></div></div>
+<div class="gr"><h3>na aplicação real</h3><svg id="svg" viewBox="0 0 360 320" role="img" aria-label="Caminho do dado no sistema"></svg></div></div>
+<div class="cap" aria-live="polite"><small id="n"></small><p id="txt"></p></div>
+<div class="ctl"><button class="btn" id="ini">início</button><button class="btn" id="ant">anterior</button><button class="btn p" id="prox">próximo</button><button class="btn" id="fim">fim</button><button class="btn" id="play">reproduzir</button><input type="range" id="rg" min="0" value="0" aria-label="Passo"></div>
+<div class="cxp"><div class="big"><div class="g"><small>escolhido</small><b id="cc"></b></div><div class="a"><small id="al"></small><b id="ca"></b></div></div>
+<div><svg id="ch" viewBox="0 0 420 200" role="img" aria-label="Crescimento do custo conforme n"></svg><div class="nn"><span>tamanho da base (n)</span><input type="range" id="nn" min="1" max="6" step="0.05" value="4" aria-label="Tamanho n"><b id="nl"></b></div></div>
+<div class="nums"><div class="c"><span>escolhido faz</span><b id="o1"></b></div><div class="a"><span>alternativa faz</span><b id="o2"></b></div><p id="rt"></p><p id="ms"></p></div></div>
+</dialog>
+<script>
+var S=function(l,t,v,c,h,d){return{l:l,t:t,v:v||null,c:c||null,h:h||[],d:d||[]}};
+var A=[
+{g:1,n:"Nota emitida antes do pedido",tela:"Investigações · auditoria",custo:"O(1) por nota · O(F) no total",
+code:["for (const f of pedido.faturas) {","  if (idsVistos.has(f.id)) continue;","  const dataNota = f.data.slice(0, 10);","  if (dataNota < pedido.dataPedido) {","    somar('nota_antes_pedido', f.total);","  }","}"],
+s:[S([0],"A auditoria abre o pedido P000245, de 27/03/2025, e começa a percorrer as notas dele, uma de cada vez.",{pedido:"P000245",dataPedido:"2025-03-27"},["NF-1 · 21/03","NF-1 · 21/03 (reenvio)","NF-2 · 28/03"],[0]),
+S([1],"NF-1 é nova: o Set idsVistos ainda não tem esse número, então ela segue para a regra.",{idsVistos:"{ }"},["NF-1 · 21/03","NF-1 · 21/03 (reenvio)","NF-2 · 28/03"],[0]),
+S([2,3],"Pega só o dia da nota e compara com o dia do pedido. Como o formato é ano-mês-dia, comparar o texto equivale a comparar o calendário.",{dataNota:"2025-03-21",dataPedido:"2025-03-27",resultado:"21 < 27 → verdadeiro"},["NF-1 · 21/03","NF-1 · 21/03 (reenvio)","NF-2 · 28/03"],[0]),
+S([4],"Nota anterior ao pedido: nasce a ocorrência “Nota emitida antes do pedido”, no valor da nota (R$ 3.937,10), e entra na fila de Investigações.",{ocorrência:"nota_antes_pedido",valor:"R$ 3.937,10"},["NF-1 · 21/03","NF-1 · 21/03 (reenvio)","NF-2 · 28/03"],[0]),
+S([1],"O sistema reenviou a NF-1. O Set já conhece esse número, então ela é descartada antes da regra: não há alarme em dobro.",{idsVistos:"{ NF-1 }"},["NF-1 · 21/03","NF-1 · 21/03 (reenvio)","NF-2 · 28/03"],[1],[]),
+S([2,3],"NF-2 é de 28/03, depois do pedido (27/03): a comparação dá falso e nada é apontado. Nota no mesmo dia do pedido também não seria erro.",{dataNota:"2025-03-28",resultado:"28 < 27 → falso"},["NF-1 · 21/03","NF-1 · 21/03 (reenvio)","NF-2 · 28/03"],[2]),
+S([6],"Fim: cada nota foi vista uma única vez, sem procurar o pedido em lugar nenhum. Com 10 mil pedidos, 0,6 ms; procurar o pedido de cada nota com Array.find levou 733 ms.",{custo:"O(1) por nota · O(F) total",ganho:"≈ 1.200×"},null)]},
+{g:1,n:"Pagamento duplicado e nota reenviada (Set)",tela:"Investigações · auditoria",custo:"O(1) por conferência · O(f) no total",
+code:["const faturasPagas = new Set();","for (const p of pedido.pagamentos) {","  if (faturasPagas.has(p.faturaId))","    somar('pagamento_duplicado', p.valor);","  faturasPagas.add(p.faturaId);","}"],
+s:[S([0],"Antes de olhar os pagamentos, o sistema cria uma memória vazia: “quais notas já foram pagas neste pedido”.",{faturasPagas:"{ }"},["PG-1 → NF-9","PG-2 → NF-9"]),
+S([1,2],"PG-1 quita a NF-9. Pergunta ao Set se a NF-9 já foi paga: não. A resposta é imediata, sem percorrer nada.",{"has(NF-9)":"falso"},["PG-1 → NF-9","PG-2 → NF-9"],[0]),
+S([4],"Registra a NF-9 como paga.",{faturasPagas:"{ NF-9 }"},["PG-1 → NF-9","PG-2 → NF-9"],[0]),
+S([1,2],"PG-2 também quita a NF-9. O Set responde que ela já está lá.",{"has(NF-9)":"verdadeiro"},["PG-1 → NF-9","PG-2 → NF-9"],[1]),
+S([3],"Nasce a ocorrência “Pagamento duplicado”: a empresa pagou a mesma nota duas vezes (R$ 1.200,00 neste exemplo).",{ocorrência:"pagamento_duplicado",valor:"R$ 1.200,00"},["PG-1 → NF-9","PG-2 → NF-9"],[1]),
+S([5],"Sem o Set, cada pagamento seria comparado com todos os outros, em O(f²). Com o Set, uma passada resolve. A nota reenviada é tratada do mesmo jeito, com o Set idsVistos.",{custo:"O(1) por conferência"},null)]},
+{g:1,n:"Validação: precisão e alarmes falsos (Map)",tela:"Relatórios · validação",custo:"O(n + m) em vez de O(n·m)",
+code:["const esperado = new Map(gabarito.map(e => [e.pedidoId+':'+e.categoria, e]));","const detectado = new Map(ocorrencias.map(o => [o.pedidoId+':'+o.categoria, o]));","detectado.forEach((o, chave) => {","  if (esperado.get(chave)) vp++;","  else fp++;","});","esperado.forEach((g, chave) => {","  if (!detectado.has(chave)) fn++;","});"],
+s:[S([0],"O gabarito guarda os erros inseridos de propósito. Cada um vira uma entrada do Map, com a chave “pedido:categoria”.",{esperado:"P1:preço · P2:frete · P3:nota_antes"},["P1:preço","P2:frete","P3:nota_antes"]),
+S([1],"As ocorrências que a auditoria apontou entram num segundo Map, com a mesma chave.",{detectado:"P1:preço · P3:nota_antes · P7:frete"},["P1:preço","P3:nota_antes","P7:frete"]),
+S([2,3],"P1:preço foi apontado e estava no gabarito: acerto (verdadeiro positivo).",{vp:1,fp:0,fn:0},["P1:preço","P3:nota_antes","P7:frete"],[0]),
+S([2,3],"P3:nota_antes também: segundo acerto.",{vp:2,fp:0,fn:0},["P1:preço","P3:nota_antes","P7:frete"],[1]),
+S([2,4],"P7:frete foi apontado, mas não estava no gabarito: alarme falso (falso positivo).",{vp:2,fp:1,fn:0},["P1:preço","P3:nota_antes","P7:frete"],[2]),
+S([6,7],"Agora o caminho inverso: P2:frete estava no gabarito e a auditoria não apontou. É um erro que escapou (falso negativo).",{vp:2,fp:1,fn:1},["P1:preço","P2:frete","P3:nota_antes"],[1]),
+S([8],"Com isso saem a precisão e o recall exibidos nos Relatórios. Na base sintética de 10 mil pedidos, com a regra nova: 1.000 acertos, 0 alarmes falsos e 0 escapes. Cada conferência é O(1).",{precisão:"2 de 3",recall:"2 de 3",base10mil:"1000 / 0 / 0"},null)]},
+{g:1,n:"Gráfico de ocorrências por mês (Map)",tela:"Relatórios · painel por mês",custo:"O(r + M log M)",
+code:["const mapa = new Map();","ocorrencias.forEach(o => {","  const mes = o.detectadaEm.slice(0, 7);","  mapa.set(mes, (mapa.get(mes) || 0) + 1);","});","for (let m = primeiro; m <= ultimo; m = proximo(m))","  barras.push([m, mapa.get(m) || 0]);"],
+s:[S([0],"O Relatório começa com um Map vazio: um “balde” para cada mês.",{mapa:"{ }"},["jan 10","jan 31","abr 02"]),
+S([1,2,3],"A 1ª ocorrência foi detectada em 10/01. O mês é “2025-01”, e o balde dele passa a ter 1.",{mes:"2025-01",mapa:"{ 2025-01: 1 }"},["jan 10","jan 31","abr 02"],[0]),
+S([1,2,3],"A 2ª, de 31/01, cai no mesmo balde.",{mes:"2025-01",mapa:"{ 2025-01: 2 }"},["jan 10","jan 31","abr 02"],[1]),
+S([1,2,3],"A 3ª, de 02/04, abre um balde novo.",{mes:"2025-04",mapa:"{ 2025-01: 2, 2025-04: 1 }"},["jan 10","jan 31","abr 02"],[2]),
+S([5,6],"Percorre de janeiro a abril. Fevereiro e março não existem no Map, então entram com zero, para o gráfico não “pular” meses.",{barras:"jan 2 · fev 0 · mar 0 · abr 1"},["jan: 2","fev: 0","mar: 0","abr: 1"],[0,3],[]),
+S([6],"Essas barras viram o painel “Ocorrências por mês” na tela de Relatórios. Uma passada para contar (O(r)). Com as 1.000 ocorrências da base: 1,5 ms.",{custo:"O(r + M log M)"},null)]},
+{g:2,n:"Índice de contratos e pedidos (Map)",tela:"Pedidos · combinado × cobrado",custo:"O(1) por consulta",
+code:["const mapa = new Map();","for (const c of contratos) mapa.set(c.id, c);","// na tela de Pedidos:","const contrato = mapa.get(pedido.contratoId);"],
+s:[S([0],"O sistema cria um “sumário” vazio de contratos.",{mapa:"{ }"},null),
+S([1],"Percorre os contratos uma única vez e guarda cada um sob o seu id.",{mapa:"CT-0041, CT-0042, CT-0043 …"},["CT-0041","CT-0042","CT-0043"],[0,1,2]),
+S([3],"A tela de Pedidos pede o contrato CT-0042 para comparar com o que foi cobrado. A resposta vem direto, sem percorrer a lista.",{contrato:"CT-0042"},["CT-0041","CT-0042","CT-0043"],[1]),
+S([3],"Com Array.find seria uma busca de ponta a ponta a cada pedido (O(m)). Nas medições do README, o Map foi cerca de 18 vezes mais rápido.",{custo:"O(1)"},null)]},
+{g:2,n:"Versão vigente do contrato (busca binária)",tela:"Pedidos · reajuste irregular",custo:"O(log v)",
+code:["function buscar(versoes, data, ini, fim, melhor) {","  if (ini > fim) return melhor;","  const meio = Math.floor((ini + fim) / 2);","  if (versoes[meio].inicio <= data)","    return buscar(versoes, data, meio + 1, fim, versoes[meio]);","  return buscar(versoes, data, ini, meio - 1, melhor);","}"],
+s:[S([0],"O contrato teve 4 versões, ordenadas por data. Pergunta: qual valia no pedido de 15/07/2025?",{versões:"v1 jan · v2 mar · v3 jun · v4 set",data:"2025-07-15"},["v1 · 01/01","v2 · 01/03","v3 · 01/06","v4 · 01/09"]),
+S([2,3,4],"Olha a do meio (v2, 01/03). Já valia na data, então guarda como candidata e procura à direita.",{melhor:"v2"},["v1 · 01/01","v2 · 01/03","v3 · 01/06","v4 · 01/09"],[1],[0]),
+S([2,3,4],"Meio da direita: v3 (01/06) também já valia. Nova candidata.",{melhor:"v3"},["v1 · 01/01","v2 · 01/03","v3 · 01/06","v4 · 01/09"],[2],[0,1]),
+S([2,3,5],"Meio seguinte: v4 (01/09) ainda não valia. Procura à esquerda, onde não sobra nada.",{melhor:"v3"},["v1 · 01/01","v2 · 01/03","v3 · 01/06","v4 · 01/09"],[3],[0,1]),
+S([1],"Intervalo vazio: devolve a v3. O preço cobrado é comparado com ela; se bater com uma versão que ainda não valia, vira “reajuste irregular”. Cada passo descarta metade: O(log v).",{vigente:"v3"},null)]},
+{g:2,n:"Fila de análise (fila feita do zero)",tela:"Investigações · fila do analista",custo:"O(1) para entrar e sair",
+code:["enfileirar(id) { const no = { id, prox: null };","  if (fim) fim.prox = no; else inicio = no;","  fim = no; }","desenfileirar() { const no = inicio;","  inicio = no.prox; return no.id; }"],
+s:[S([0,1,2],"Três ocorrências chegam, uma de cada vez: OC-1, OC-2 e OC-3. Cada nova pendura-se no fim da fila.",{fila:"OC-1 → OC-2 → OC-3"},["OC-1","OC-2","OC-3"],[2]),
+S([3],"O analista clica em “Começar análise da fila”: o sistema pega quem está no início.",{inicio:"OC-1"},["OC-1","OC-2","OC-3"],[0]),
+S([4],"O início passa a apontar para OC-2. Ninguém precisou se mexer, só um ponteiro mudou.",{próxima:"OC-2"},["OC-2","OC-3"],[0],[]),
+S([4],"Por isso entrar e sair custam O(1). Com Array.shift, cada retirada reorganizaria o array todo: 1.025 ms contra 4,9 ms com 100 mil itens (README).",{custo:"O(1)"},null)]},
+{g:2,n:"Filtro por valor (árvore binária de busca)",tela:"Investigações · de R$ X a R$ Y",custo:"O(log r + k) em média",
+code:["function faixa(no, min, max, saida) {","  if (no === null) return saida;","  if (min < no.chave) faixa(no.esquerda, min, max, saida);","  if (min <= no.chave && no.chave <= max) saida.push(no.itens);","  if (no.chave < max) faixa(no.direita, min, max, saida);","}"],
+s:[S([0],"As ocorrências estão numa árvore ordenada por valor (em R$ 100, 200, 300, 500, 600, 800 e 900). O analista filtra de R$ 250 a R$ 700.",{filtro:"250 a 700",raiz:"500"},["100","200","300","500","600","800","900"]),
+S([2],"Começa na raiz (500). Como 250 é menor que 500, também precisa olhar a esquerda.",{nó:"500"},["100","200","300","500","600","800","900"],[3]),
+S([2,4],"No nó 200: ele está fora da faixa e o 100 abaixo dele é menor ainda, então nem é visitado. Só interessa a direita do 200.",{nó:"200"},["100","200","300","500","600","800","900"],[1],[0]),
+S([3],"No nó 300: dentro da faixa, entra no resultado.",{resultado:"300"},["100","200","300","500","600","800","900"],[2]),
+S([3,4],"De volta à raiz: 500 está na faixa. Entra, e agora olha a direita.",{resultado:"300, 500"},["100","200","300","500","600","800","900"],[3]),
+S([3,4],"No nó 800 vai à esquerda e acha 600, que entra. O 800 passa de 700, então o 900 nem é visitado.",{resultado:"300, 500, 600"},["100","200","300","500","600","800","900"],[2,3,4],[0,5,6]),
+S([5],"Resultado: 300, 500 e 600, sem passar por todas as ocorrências. É o “maior ou menor?” do jogo de adivinhar. Nas medições do README, foi cerca de 9 vezes mais rápido que o filter.",{custo:"O(log r + k) médio"},null)]}
+];
+
+var X=[{f:"auditoria.js",k:"varredura",n:["Pedido P000245","Set idsVistos","Comparar datas","Ocorrência na fila"],fl:"0123123"},
+{f:"auditoria.js",k:"Set",n:["Pagamentos do pedido","Set faturasPagas","Já foi pago?","Ocorrência na fila"],fl:"121233"},
+{f:"metricas.js",k:"Map",n:["Gabarito (Map)","Detectadas (Map)","Cruzar as chaves","Precisão e recall"],fl:"0122223"},
+{f:"consulta.js",k:"Map",n:["Ocorrências","Map por mês","Meses vazios = 0","Gráfico em Relatórios"],fl:"011123"},
+{f:"contratos.js",k:"Map",n:["Contratos","Map id → contrato","Tela de Pedidos"],fl:"1122"},
+{f:"contratos.js",k:"busca binária",n:["Versões do contrato","Metade do intervalo","Versão vigente","Alerta de preço"],fl:"01113"},
+{f:"fila.js",k:"fila",n:["Ocorrências novas","Fila FIFO","Analista","Decisão"],fl:"1212"},
+{f:"arvore-binaria.js",k:"árvore",n:["Filtro R$ 250 a 700","Árvore por valor","Ramos descartados","Lista filtrada"],fl:"0121123"}];
+
+var L=[{t:"Dados",d:"Gerador sintético com semente fixa e gabarito separado; importador em streaming do BPI 2019",p:"src/dados/",a:[{k:"semente fixa",t:"Semente fixa e gabarito separado",w:"A mesma base de 10 mil pedidos sempre, e o auditor nunca lê o gabarito."},{k:"streaming",t:"Streaming e amostragem (reservoir sampling)",w:"Lê o arquivo de 728 MB aos poucos e sorteia 10 mil casos de forma justa."}]},
+{t:"Organização e busca",d:"Índices em Map; busca binária recursiva da versão do contrato",p:"src/indice/",a:[{i:4,w:"Acha contrato, fornecedor e produto por id sem percorrer a lista."},{i:5,w:"As versões já estão ordenadas por data, e cada passo descarta metade."}]},
+{t:"Inteligência financeira",d:"Regras de auditoria em centavos; regras observáveis na base real",p:"src/auditoria/",a:[{i:0,w:"O pedido já está na mão, então basta comparar as datas, sem busca nenhuma."},{i:1,w:"Pergunta “já vi esse número?” em O(1), em vez de comparar tudo com tudo."},{k:"centavos",t:"Valores em centavos inteiros",w:"Evita erro de arredondamento nas somas e nas comparações."}]},
+{t:"Gestão de ocorrências",d:"Fila FIFO própria e máquina de estados (pendente → resolvida)",p:"src/ocorrencias/",a:[{i:6,w:"Atende por ordem de chegada, e sair da fila só move um ponteiro."},{i:7,w:"O filtro por valor visita só os ramos necessários, sem varrer tudo."},{k:"estados",t:"Máquina de estados",w:"Cada ocorrência anda de pendente até resolvida, sem pular etapas."}]},
+{t:"Integridade e rastreabilidade",d:"Lista ligada encadeada por SHA-256, com âncora",p:"src/historico/",a:[{k:"lista ligada",t:"Lista ligada com hash SHA-256",w:"Cada registro guarda o hash do anterior, então mexer no passado quebra a corrente. Detalhado pelo Integrante 4."},{k:"Merkle",t:"Blockchain: fila, lista dupla e árvore de Merkle",w:"Transações em espera, navegação entre blocos e prova de inclusão. Detalhado pelo Integrante 4."}]},
+{t:"Interface e visualização",d:"Servidor HTTP, API, login e a aplicação web",p:"server.js · public/",a:[{i:2,w:"Cruza erros inseridos com os detectados e entrega precisão e recall em Relatórios."},{i:3,w:"Conta as ocorrências por mês numa passada, para o painel de Relatórios."},{k:"Map",t:"Map de usuários, sessões e fornecedores",w:"Confere cada acesso em O(1) e agrupa os pedidos por fornecedor."}]}];
+
+var C=[{c:"O(F)",a:"O(n·F)",ci:2,ai:4,al:"procurar o pedido de cada nota com Array.find",m:"Medido: 0,6 ms contra 733 ms com 10 mil pedidos."},
+{c:"O(f)",a:"O(f²)",ci:2,ai:4,al:"comparar cada pagamento com todos os outros",m:"Com o Set, cada conferência custa O(1) em média."},
+{c:"O(n+m)",a:"O(n·m)",ci:2,ai:4,al:"comparar cada erro inserido com cada detectado",m:"Com a chave pedido:categoria, cada conferência é O(1)."},
+{c:"O(r+M log M)",a:"O(M·r)",ci:2,ai:3,al:"filtrar a lista inteira uma vez por mês",m:"Medido: com até 60 meses, empatou na prática; a vantagem cresce com M."},
+{c:"O(1)",a:"O(m)",ci:0,ai:2,al:"Array.find em cada consulta",m:"README do grupo: o Map foi cerca de 18 vezes mais rápido."},
+{c:"O(log v)",a:"O(v)",ci:1,ai:2,al:"varrer as versões do contrato uma a uma",m:"Cada passo descarta metade das versões."},
+{c:"O(1)",a:"O(n)",ci:0,ai:2,al:"Array.shift como fila",m:"README do grupo: 1.025 ms contra 4,9 ms com 100 mil itens."},
+{c:"O(log r + k)",a:"O(r)",ci:1,ai:2,al:"filter percorrendo todas as ocorrências",m:"README do grupo: a árvore foi cerca de 9 vezes mais rápida."}];
+var F=[function(){return 1},function(n){return Math.log2(n)},function(n){return n},function(n){return n*Math.log2(n)},function(n){return n*n}],CL=["O(1)","O(log n)","O(n)","O(n log n)","O(n²)"];
+var ai=0,si=0,tm=null,op=null,$=function(i){return document.getElementById(i)},NS="http://www.w3.org/2000/svg",NF=new Intl.NumberFormat("pt-BR",{notation:"compact",maximumFractionDigits:1});
+function ce(t,c,tx){var e=document.createElement(t);if(c)e.className=c;if(tx!==undefined)e.textContent=tx;return e}
+function se(t,at,p,tx){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,at[k]);if(tx!==undefined)e.textContent=tx;p.appendChild(e);return e}
+function open(b,i){op=b;ai=i;si=0;stop();$("dlg").showModal();draw();chart(true)}
+function build(){var d=$("dm"),a=ce("div","axis");a.appendChild(ce("span"));var ax=ce("div");CL.forEach(function(c){ax.appendChild(ce("span","",c))});a.appendChild(ax);d.appendChild(a);
+[[0,"auditoria e relatórios"],[4,"resto do sistema"]].forEach(function(g){d.appendChild(ce("div","gh",g[1]));for(var i=g[0];i<g[0]+4;i++)(function(i){var r=ce("button","row"),n=ce("span","nm",A[i].n);n.appendChild(ce("small","",C[i].c+" contra "+C[i].a));r.appendChild(n);var t=ce("span","tr"),x1=C[i].ci/4*100,x2=C[i].ai/4*100,b=ce("i","bar");b.style.left=x1+"%";b.style.width=(x2-x1)+"%";t.appendChild(b);var p=ce("i","d");p.style.left=x1+"%";var q=ce("i","d a");q.style.left=x2+"%";t.appendChild(p);t.appendChild(q);r.appendChild(t);r.onclick=function(){open(r,i)};d.appendChild(r)})(i)});
+var r=$("ly");L.forEach(function(l,n){var s=ce("section","ly"),h=ce("div","lh"),m=ce("div");h.appendChild(ce("span","num",String(n+1)));m.appendChild(ce("b","",l.t));m.appendChild(ce("span","",l.d));h.appendChild(m);h.appendChild(ce("span","pth",l.p));s.appendChild(h);var e=ce("div","ents");
+l.a.forEach(function(a){var an=a.i!==undefined,b=ce(an?"button":"div","card"+(an&&A[a.i].g==1?" mine":""));b.appendChild(ce("span","k",an?X[a.i].k:a.k));b.appendChild(ce("span","t",an?A[a.i].n:a.t));b.appendChild(ce("span","m",a.w));
+if(an){var c=ce("span","cp",C[a.i].c);c.appendChild(ce("s","",C[a.i].a));b.appendChild(c);b.appendChild(ce("span","go","ver passo a passo e gráfico"));b.onclick=function(){open(b,a.i)}}e.appendChild(b)});s.appendChild(e);r.appendChild(s)})}
+function stop(){if(tm){clearInterval(tm);tm=null}$("play").textContent="reproduzir"}
+function go(n){si=Math.max(0,Math.min(A[ai].s.length-1,n));draw()}
+function wrap(s){if(s.length<17)return[s];var m=s.length>>1,i=s.lastIndexOf(" ",m),j=s.indexOf(" ",m);if(i<0||(j>-1&&j-m<m-i))i=j;return i<0?[s]:[s.slice(0,i),s.slice(i+1)]}
+function graph(a,cur){var g=$("svg");g.innerHTML="";var n=X[ai].n,P=[[20,18],[200,18],[20,118],[200,118]],cx=180,cy=250;
+n.forEach(function(_,i){se("path",{d:"M"+(P[i][0]+70)+","+(P[i][1]+46)+" L"+cx+","+cy,class:"ln"+(i<cur?" v":"")+(i==cur?" cur":"")},g)});
+n.forEach(function(s,i){var e=se("g",{class:"nd n"+i+(i<cur?" v":"")+(i==cur?" cur":"")},g);se("rect",{x:P[i][0],y:P[i][1],width:140,height:46,rx:4},e);wrap(s).forEach(function(l,j,w){se("text",{x:P[i][0]+70,y:P[i][1]+(w.length>1?19+j*13:27)},e,l)})});
+var c=se("g",{class:"core"},g);se("rect",{x:110,y:cy-4,width:140,height:56,rx:4},c);se("text",{x:cx,y:cy+22},c,a.tela.split(" · ")[0]);se("text",{x:cx,y:cy+39,class:"s"},c,"tela do sistema")}
+function chart(an){var c=C[ai],e=+$("nn").value,n=Math.pow(10,e),g=$("ch"),W=420,H=200,l=34,r=10,t=10,b=24;g.innerHTML="";g.setAttribute("class",an?"an":"");
+function px(x){return l+(x-1)/5*(W-l-r)}function py(v){return t+(1-Math.min(Math.log10(Math.max(1,v)),12)/12)*(H-t-b)}
+[0,3,6,9,12].forEach(function(d){var y=py(Math.pow(10,d));se("line",{x1:l,x2:W-r,y1:y,y2:y,class:"gl"},g);se("text",{x:l-5,y:y+3,class:"ax","text-anchor":"end"},g,d?"10^"+d:"1")});
+[1,2,3,4,5,6].forEach(function(x){se("text",{x:px(x),y:H-8,class:"ax","text-anchor":"middle"},g,NF.format(Math.pow(10,x)))});
+[[c.ai,"al"],[c.ci,"ch"]].forEach(function(p){var o=[];for(var i=0;i<=40;i++){var x=1+i*5/40;o.push(px(x).toFixed(1)+","+py(F[p[0]](Math.pow(10,x))).toFixed(1))}se("polyline",{points:o.join(" "),class:"cv "+p[1]},g)});
+se("line",{x1:px(e),x2:px(e),y1:t,y2:H-b,class:"mk"},g);var v1=F[c.ci](n),v2=F[c.ai](n);
+se("circle",{cx:px(e),cy:py(v1),r:4.5,fill:"var(--c2)"},g);se("circle",{cx:px(e),cy:py(v2),r:4.5,fill:"var(--c1)"},g);
+$("cc").textContent=c.c;$("ca").textContent=c.a;$("al").textContent="alternativa: "+c.al;$("nl").textContent="n = "+NF.format(n);
+$("o1").textContent=NF.format(v1)+" operações";$("o2").textContent=NF.format(v2)+" operações";var q=v2/Math.max(v1,1);$("rt").textContent=q>1.5?"Nesse tamanho, a alternativa faz cerca de "+NF.format(Math.round(q))+" vezes mais trabalho.":"Nesse tamanho, a diferença é pequena.";$("ms").textContent=c.m}
+function draw(){var a=A[ai],st=a.s[si],m=a.s.length-1,x=X[ai];$("dn").textContent=a.n;$("dc").textContent=a.tela;$("fn").textContent="src/"+x.f;
+var o=$("code");o.innerHTML="";a.code.forEach(function(c,i){o.appendChild(ce("li",st.l.indexOf(i)>-1?"on":"",c))});
+var c=$("cells");c.innerHTML="";if(st.c)st.c.forEach(function(t,i){c.appendChild(ce("span","cell"+(st.h.indexOf(i)>-1?" hi":"")+(st.d.indexOf(i)>-1?" dim":""),t))});
+var u=$("out");u.innerHTML="";u.appendChild(ce("b","","output"));if(st.v)for(var k in st.v){var s=ce("span","",k+" ");s.appendChild(ce("i","",st.v[k]));u.appendChild(s)}
+graph(a,+x.fl.charAt(si));$("n").textContent="passo "+(si+1)+" de "+(m+1);$("txt").textContent=st.t;
+$("ant").disabled=$("ini").disabled=si==0;$("prox").disabled=$("fim").disabled=si==m;$("rg").max=m;$("rg").value=si}
+$("prox").onclick=function(){stop();go(si+1)};$("ant").onclick=function(){stop();go(si-1)};$("ini").onclick=function(){stop();go(0)};$("fim").onclick=function(){stop();go(A[ai].s.length-1)};
+$("rg").oninput=function(){stop();go(+this.value)};$("nn").oninput=function(){chart(false)};$("cl").onclick=function(){$("dlg").close()};
+$("dlg").addEventListener("close",function(){stop();if(op)op.focus()});
+$("play").onclick=function(){if(tm){stop();return}if(si==A[ai].s.length-1)si=0;$("play").textContent="pausar";draw();tm=setInterval(function(){if(si>=A[ai].s.length-1){stop();return}go(si+1)},2200)};
+$("dlg").addEventListener("keydown",function(e){if(e.target.id=="nn")return;if(e.key=="ArrowRight"){stop();go(si+1)}else if(e.key=="ArrowLeft"){stop();go(si-1)}});
+build();
+</script>
+</body>
+</html>
